@@ -485,8 +485,6 @@
     pSlots.push(slot);
   });
 
-  $("#pol-prev").addEventListener("click", () => showPolaroid(pIdx - 1));
-  $("#pol-next").addEventListener("click", () => showPolaroid(pIdx + 1));
   pCounter.textContent = `Photo 1 of ${memories.length}`;
 
   // Thumb swipe left/right on Android for Polaroids
