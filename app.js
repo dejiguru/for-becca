@@ -989,26 +989,23 @@
     cGrid.appendChild(card);
   });
 
-  // Silent free email notification via FormSubmit.co (never leaves the website!)
+  // Silent free email notification via FormSubmit.co using native FormData!
   function notifyByEmail(subject, pickedList) {
     const email = String(cfg.senderEmail || "").trim();
     if (!email) return;
     try {
+      const fd = new FormData();
+      fd.append("_subject", subject);
+      fd.append("_captcha", "false");
+      fd.append("_template", "basic");
+      fd.append("Coupons Claimed", pickedList.length ? pickedList.join(", ") : "None claimed yet");
+      fd.append("Total Claimed", `${pickedList.length} of ${cfg.coupons.length}`);
+      fd.append("Time", new Date().toLocaleString());
       fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
+        headers: { "Accept": "application/json" },
         keepalive: true,
-        body: JSON.stringify({
-          _subject: subject,
-          _captcha: "false",
-          _template: "table",
-          Claimed_Coupons: pickedList.length ? pickedList.join(" | ") : "None claimed yet",
-          Total_Claimed: `${pickedList.length} / ${cfg.coupons.length}`,
-          Date_Time: new Date().toLocaleString()
-        })
+        body: fd
       }).catch(() => {});
     } catch {}
   }
