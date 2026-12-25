@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#145a32" />
+  <title>For Becca — Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="app-body">
+  <!-- Soft Snowfall Canvas -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Whole-Website Favorite Food Lock Screen -->
+  <div class="site-lock" id="site-lock" role="dialog" aria-modal="true" aria-labelledby="site-lock-title">
+    <div class="site-lock-card">
+      <div class="ribbon-bow" aria-hidden="true">
+        <span class="bow-loop bow-left"></span>
+        <span class="bow-knot"></span>
+        <span class="bow-loop bow-right"></span>
+      </div>
+      <p class="eyebrow eyebrow-red" id="site-lock-kicker">Merry Christmas, Beautiful</p>
+      <h2 id="site-lock-title">Before You Open This...</h2>
+      <p class="site-lock-question" id="site-lock-question">What is your favorite food?</p>
+      <p class="site-lock-hint" id="site-lock-hint">Only the real Becca knows this one</p>
+      <form id="site-lock-form" class="site-lock-form" autocomplete="off">
+        <input
+          type="text"
+          id="site-lock-input"
+          placeholder="Type your favorite food..."
+          aria-label="Favorite food"
+          enterkeyhint="done"
+          required
+        />
+        <button type="submit" class="btn btn-red">Open My Gift</button>
+      </form>
+      <p class="form-feedback" id="site-lock-feedback" role="alert"></p>
+      <p class="sender-note hidden" id="site-lock-placeholder-note">
+        Sender note: set Becca's real favorite food in <code>config.js</code>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Animated Candy-Cane Strip -->
+  <div class="candy-strip" aria-hidden="true"></div>
+
+  <!-- Top Compact App Header -->
+  <header class="app-header">
+    <div class="brand-mark">
+      <span class="holly-dot" aria-hidden="true"></span>
+      <span>For <em data-bind="nickname">Becca</em></span>
+    </div>
+
+    <div class="step-dots" id="step-dots" aria-label="Gift progress"></div>
+
+    <button
+      id="music-toggle"
+      class="music-btn"
+      type="button"
+      aria-pressed="false"
+      aria-label="Toggle holiday music"
+    >
+      <span class="music-icon" aria-hidden="true">♫</span>
+      <span class="music-label">Off</span>
+    </button>
+  </header>
+
+  <!-- ONE-SCREEN-AT-A-TIME DECK -->
+  <main class="deck" id="deck">
+    <!-- ========== SCREEN 1: HERO / SNOW GLOBE ========== -->
+    <section class="slide is-active" data-step="0" id="slide-hero" aria-label="Welcome">
+      <div class="slide-inner hero-slide">
+        <div class="hero-copy">
+          <span class="pill-badge">Merry Christmas · <span id="hero-year">2026</span></span>
+          <p class="eyebrow eyebrow-green" id="intro-kicker">December 25 · Made Just For You</p>
+          <h1 class="hero-title">
+            Merry Christmas,<br />
+            <span class="red-italic" id="hero-name">Becca</span>
+          </h1>
+          <p class="hero-subtitle" id="intro-subtitle">
+            Tap the globe to shake the snow, then step through your surprise one screen at a time.
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="snow-globe" id="snow-globe" role="button" tabindex="0" aria-label="Interactive snow globe. Tap to shake.">
+            <div class="globe-glass">
+              <img
+                id="globe-photo"
+                src="./assets/originals/IMG-20261225-WA0040.jpg"
+                alt="Becca smiling"
+                class="globe-photo"
+              />
+              <canvas id="globe-snow-canvas" aria-hidden="true"></canvas>
+              <div class="globe-frost" aria-hidden="true"></div>
+              <div class="globe-glare" aria-hidden="true"></div>
+              <div class="globe-snow-drift" aria-hidden="true"></div>
+            </div>
+            <div class="globe-base">
+              <div class="globe-ribbon"></div>
+              <div class="globe-plaque">Becca &amp; Me</div>
+            </div>
+          </div>
+          <p class="globe-hint" id="globe-hint">Tap the globe to shake the snow</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 2: POLAROID MEMORIES ========== -->
+    <section class="slide" data-step="1" id="slide-memories" aria-label="Our Photos">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="section-tag">Screen 2 · Memories</span>
+          <h2>Us &amp; My Favorite Photo of You</h2>
+          <p>Tap a Polaroid to reveal it, tap again to flip for the note.</p>
+        </div>
+
+        <div class="polaroid-deck">
+          <div class="polaroid-stage" id="polaroid-stage"></div>
+          <div class="polaroid-pager" id="polaroid-pager">
+            <button type="button" class="pager-btn" id="pol-prev" aria-label="Previous photo">‹</button>
+            <span class="pager-label" id="pol-counter">Photo 1 of 3</span>
+            <button type="button" class="pager-btn" id="pol-next" aria-label="Next photo">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 3: REAL 3D CHRISTMAS TREE ========== -->
+    <section class="slide slide-evergreen" data-step="2" id="slide-tree" aria-label="3D Christmas Tree">
+      <div class="slide-inner tree-slide">
+        <div class="slide-head head-light">
+          <span class="section-tag tag-light">Screen 3 · 3D Tree</span>
+          <h2>Spin &amp; Tap Any Ornament</h2>
+        </div>
+
+        <div class="tree-layout">
+          <div class="tree-canvas-wrap">
+            <canvas id="tree-3d-canvas" width="480" height="500" aria-label="Rotating 3D Christmas tree"></canvas>
+            <div class="tree-controls">
+              <span class="tree-hint">Drag to spin 360°</span>
+              <button type="button" class="mini-pill-btn" id="spin-toggle-btn">Pause</button>
+            </div>
+          </div>
+
+          <div class="ornament-panel">
+            <div class="ornament-progress">
+              <span>Opened</span>
+              <strong id="ornament-count">0 / 8</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="ornament-progress-bar"></div>
+            </div>
+            <article class="note-card" aria-live="polite">
+              <span class="note-label" id="note-label">Pick a bauble</span>
+              <h3 id="note-title">Tap an ornament on the tree</h3>
+              <p id="note-body">Each glowing bauble hides a little reason why you make life warmer.</p>
+            </article>
+            <div class="ornament-quick-row" id="ornament-quick-row"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 4: COUPONS ========== -->
+    <section class="slide slide-mint" data-step="3" id="slide-coupons" aria-label="Coupons">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="section-tag">Screen 4 · Promises</span>
+          <h2>Your Coupon Book</h2>
+          <p>Tap any ticket to claim it — saved right on your phone.</p>
+        </div>
+
+        <div class="coupons-grid" id="coupons-grid"></div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 5: WAX-SEALED LOVE LETTER ========== -->
+    <section class="slide" data-step="4" id="slide-letter" aria-label="Love Letter">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="section-tag">Screen 5 · Love Note</span>
+          <h2>A Letter for Becca</h2>
+          <p>Tap the green wax seal to open your envelope.</p>
+        </div>
+
+        <div class="envelope-stage">
+          <div class="envelope" id="envelope">
+            <div class="envelope-back"></div>
+
+            <div class="letter-sheet">
+              <div class="letter-paper">
+                <p class="letter-salutation" id="letter-salutation">Dearest Becca,</p>
+                <div class="letter-body" id="letter-body"></div>
+                <p class="letter-closing">
+                  <span id="letter-closing-line">With all my warmth,</span><br />
+                  <strong class="letter-signature" id="letter-signature">Yours Always</strong>
+                </p>
+                <button type="button" class="btn btn-green-outline btn-sm" id="refold-letter-btn">
+                  Fold Envelope
+                </button>
+              </div>
+            </div>
+
+            <div class="envelope-front"></div>
+            <div class="envelope-flap"></div>
+
+            <button type="button" class="wax-seal" id="wax-seal-btn" aria-label="Break wax seal and open letter">
+              <span class="seal-ring">
+                <span class="seal-monogram" id="seal-monogram">B</span>
+              </span>
+              <span class="seal-hint">Tap to open</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 6: ₦1,000 AIRTIME SCRATCH CARD ========== -->
+    <section class="slide slide-mint" data-step="5" id="slide-airtime" aria-label="Airtime Gift">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <span class="section-tag">Final Gift · Surprise</span>
+          <h2>Scratch Your Airtime Card</h2>
+          <p>A little Christmas bonus to keep us talking.</p>
+        </div>
+
+        <div class="airtime-card-shell">
+          <div class="ticket-top">
+            <div>
+              <span class="ticket-badge" id="airtime-subtitle">Christmas Airtime Gift</span>
+              <h3 class="ticket-amount" id="airtime-amount">₦1,000</h3>
+            </div>
+            <span class="ticket-network" id="airtime-network">MTN • Airtel • Glo • 9mobile</span>
+          </div>
+
+          <div class="scratch-box" id="scratch-box">
+            <div class="pin-reveal">
+              <span class="pin-label">Recharge PIN</span>
+              <code class="pin-code" id="airtime-pin-code">0000-0000-0000-0000</code>
+              <span class="pin-ussd" id="airtime-ussd-preview">Dial *311*PIN#</span>
+            </div>
+            <canvas id="scratch-canvas" aria-label="Scratch off gold foil to reveal airtime PIN"></canvas>
+          </div>
+
+          <div class="scratch-meta">
+            <span id="scratch-progress">Scratch the gold foil</span>
+            <button type="button" class="link-btn" id="reveal-all-btn">Reveal Instantly</button>
+          </div>
+
+          <div class="airtime-actions">
+            <button type="button" class="btn btn-red btn-sm" id="copy-pin-btn">Copy PIN</button>
+            <a class="btn btn-green-outline btn-sm" id="dial-ussd-btn" href="#">Tap to Load</a>
+          </div>
+
+          <p class="sender-note">
+            <strong>How to load:</strong> Dial <code>*311*PIN#</code> (no spaces).<br />
+            Backup: MTN <code>*555*PIN#</code> · Airtel <code>*126*PIN#</code> · Glo <code>*123*PIN#</code> · 9mobile <code>*222*PIN#</code>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Step Dock (Thumb-Friendly Android Nav) -->
+  <nav class="step-dock" aria-label="Step navigation">
+    <button type="button" class="dock-btn dock-back" id="prev-step-btn" disabled>← Back</button>
+    <span class="dock-status" id="dock-status">1 / 6</span>
+    <button type="button" class="dock-btn dock-next" id="next-step-btn">Next: Photos →</button>
+  </nav>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
