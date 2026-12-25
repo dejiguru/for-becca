@@ -132,11 +132,42 @@
       </div>
     </section>
 
-    <!-- ========== SCREEN 3: REAL 3D CHRISTMAS TREE ========== -->
-    <section class="slide slide-evergreen" data-step="2" id="slide-tree" aria-label="3D Christmas Tree">
+    <!-- ========== SCREEN 3: SPECIAL VIDEO OF US TOGETHER ========== -->
+    <section class="slide slide-video" data-step="2" id="slide-video" aria-label="Our Video">
+      <div class="slide-inner">
+        <div class="slide-head head-light">
+          <span class="section-tag tag-light" id="video-tag">Screen 3 · Special Memory</span>
+          <h2 id="video-title">Our Only Video Together</h2>
+          <p id="video-subtitle">I wanted this one to have its own special spot.</p>
+        </div>
+
+        <div class="special-video-card">
+          <div class="video-frame">
+            <video
+              id="special-video-el"
+              src="./assets/originals/VID-20261225-WA0039.mp4"
+              poster="./assets/images/couple-upscaled.jpg"
+              playsinline
+              loop
+              preload="metadata"
+            ></video>
+            <button type="button" class="video-play-overlay" id="video-play-btn" aria-label="Play or pause video">
+              <span class="play-circle" id="video-play-icon">▶</span>
+            </button>
+          </div>
+          <div class="video-card-footer">
+            <p class="video-caption" id="video-caption">Every time I replay this, I smile. Here's to making a hundred more together.</p>
+            <button type="button" class="mini-pill-btn" id="video-mute-btn">Mute 🔊</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SCREEN 4: REAL 3D CHRISTMAS TREE ========== -->
+    <section class="slide slide-evergreen" data-step="3" id="slide-tree" aria-label="3D Christmas Tree">
       <div class="slide-inner tree-slide">
         <div class="slide-head head-light">
-          <span class="section-tag tag-light">Screen 3 · 3D Tree</span>
+          <span class="section-tag tag-light">Screen 4 · 3D Tree</span>
           <h2>Spin &amp; Tap Any Ornament</h2>
         </div>
 
@@ -168,11 +199,11 @@
       </div>
     </section>
 
-    <!-- ========== SCREEN 4: COUPONS ========== -->
-    <section class="slide slide-mint" data-step="3" id="slide-coupons" aria-label="Coupons">
+    <!-- ========== SCREEN 5: COUPONS ========== -->
+    <section class="slide slide-mint" data-step="4" id="slide-coupons" aria-label="Coupons">
       <div class="slide-inner">
         <div class="slide-head">
-          <span class="section-tag">Screen 4 · Promises</span>
+          <span class="section-tag">Screen 5 · Promises</span>
           <h2>Your Coupon Book</h2>
           <p>Tap any ticket to claim it — saved right on your phone.</p>
         </div>
@@ -181,11 +212,11 @@
       </div>
     </section>
 
-    <!-- ========== SCREEN 5: WAX-SEALED LOVE LETTER ========== -->
-    <section class="slide" data-step="4" id="slide-letter" aria-label="Love Letter">
+    <!-- ========== SCREEN 6: WAX-SEALED LOVE LETTER ========== -->
+    <section class="slide" data-step="5" id="slide-letter" aria-label="Love Letter">
       <div class="slide-inner">
         <div class="slide-head">
-          <span class="section-tag">Screen 5 · Love Note</span>
+          <span class="section-tag">Screen 6 · Love Note</span>
           <h2>A Letter for Becca</h2>
           <p>Tap the green wax seal to open your envelope.</p>
         </div>
@@ -222,8 +253,8 @@
       </div>
     </section>
 
-    <!-- ========== SCREEN 6: ₦1,000 AIRTIME SCRATCH CARD ========== -->
-    <section class="slide slide-mint" data-step="5" id="slide-airtime" aria-label="Airtime Gift">
+    <!-- ========== SCREEN 7: ₦1,000 AIRTIME SCRATCH CARD ========== -->
+    <section class="slide slide-mint" data-step="6" id="slide-airtime" aria-label="Airtime Gift">
       <div class="slide-inner">
         <div class="slide-head">
           <span class="section-tag">Final Gift · Surprise</span>
@@ -271,7 +302,7 @@
   <!-- Fixed Bottom Step Dock (Thumb-Friendly Android Nav) -->
   <nav class="step-dock" aria-label="Step navigation">
     <button type="button" class="dock-btn dock-back" id="prev-step-btn" disabled>← Back</button>
-    <span class="dock-status" id="dock-status">1 / 6</span>
+    <span class="dock-status" id="dock-status">1 / 7</span>
     <button type="button" class="dock-btn dock-next" id="next-step-btn">Next: Photos →</button>
   </nav>
 

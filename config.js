@@ -94,19 +94,18 @@ window.GIFT_CONFIG = {
       backNote:
         "Walk into every room like this — poised, confident, and unforgettable. Proud of you always.",
       tilt: 1.5
-    },
-    {
-      id: "video-moment",
-      type: "video",
-      src: "./assets/originals/VID-20261225-WA0039.mp4",
-      poster: "./assets/originals/IMG-20261225-WA0040.jpg",
-      dateLabel: "CHRISTMAS DAY",
-      frontTitle: "Little Moving Memory",
-      backNote:
-        "Hit play anytime you want to smile. Wishing I could freeze moments with you just like this.",
-      tilt: -1.4
     }
   ],
+
+  // Special Dedicated Video Slide (the only video of you two together!)
+  specialVideo: {
+    tag: "Screen 3 · Special Memory",
+    title: "Our Only Video Together",
+    subtitle: "I wanted this one to have its own special spot.",
+    src: "./assets/originals/VID-20261225-WA0039.mp4",
+    poster: "./assets/images/couple-upscaled.jpg",
+    caption: "Every time I replay this, I smile. Here's to making a hundred more together."
+  },
 
   // 3D Christmas Tree Clickable Ornaments ("Reasons I'm Thankful For You")
   ornaments: [

@@ -34,6 +34,7 @@
   const slides = $$(".slide");
   const stepLabels = [
     "Next: Photos →",
+    "Our Video →",
     "Next: 3D Tree →",
     "Next: Coupons →",
     "Next: Letter →",
@@ -64,7 +65,16 @@
       s.classList.toggle("is-past", i < clamped);
       if (i === clamped) s.scrollTop = 0; // ALWAYS start at top of screen!
     });
-    // Pause any videos when leaving the Photos screen
+    // Pause video whenever leaving the special video slide (index 2)
+    const specVid = $("#special-video-el");
+    const specOverlay = $("#video-play-btn");
+    const specIcon = $("#video-play-icon");
+    if (specVid && clamped !== 2) {
+      specVid.pause();
+      if (specOverlay) specOverlay.classList.remove("is-playing");
+      if (specIcon) specIcon.textContent = "▶";
+    }
+    // Pause any videos inside Polaroids when leaving screen 1
     if (clamped !== 1) {
       $$("#polaroid-stage video").forEach((v) => v.pause());
     }
@@ -76,7 +86,7 @@
     nextBtn.textContent = stepLabels[clamped] || "Next →";
     dockStatus.textContent = `${clamped + 1} / ${slides.length}`;
 
-    if (clamped === 5 && !foilInitialized) {
+    if (clamped === 6 && !foilInitialized) {
       requestAnimationFrame(() => setupFoil());
     }
     if (clamped === 0) {
@@ -448,6 +458,47 @@
     if (e.key === "ArrowRight") nextBtn.click();
     if (e.key === "ArrowLeft") prevBtn.click();
   });
+
+  // ---------- Special Dedicated Video Slide ----------
+  const svCfg = cfg.specialVideo;
+  const svEl = $("#special-video-el");
+  const svPlayBtn = $("#video-play-btn");
+  const svPlayIcon = $("#video-play-icon");
+  const svMuteBtn = $("#video-mute-btn");
+  if (svCfg && svEl) {
+    $("#video-tag").textContent = svCfg.tag;
+    $("#video-title").textContent = svCfg.title;
+    $("#video-subtitle").textContent = svCfg.subtitle;
+    $("#video-caption").textContent = svCfg.caption;
+    svEl.src = svCfg.src;
+    if (svCfg.poster) svEl.poster = svCfg.poster;
+    svEl.muted = false;
+
+    function toggleSpecialVideo() {
+      if (svEl.paused) {
+        svEl.play().then(() => {
+          svPlayBtn.classList.add("is-playing");
+          svPlayIcon.textContent = "❚❚";
+        }).catch(() => {
+          // If browser blocks unmuted autoplay, fallback to muted play
+          svEl.muted = true;
+          svMuteBtn.textContent = "Unmute 🔇";
+          svEl.play().catch(() => {});
+          svPlayBtn.classList.add("is-playing");
+          svPlayIcon.textContent = "❚❚";
+        });
+      } else {
+        svEl.pause();
+        svPlayBtn.classList.remove("is-playing");
+        svPlayIcon.textContent = "▶";
+      }
+    }
+    svPlayBtn.addEventListener("click", toggleSpecialVideo);
+    svMuteBtn.addEventListener("click", () => {
+      svEl.muted = !svEl.muted;
+      svMuteBtn.textContent = svEl.muted ? "Unmute 🔇" : "Mute 🔊";
+    });
+  }
 
   // ---------- Interactive 3D Christmas Tree ----------
   const treeCanvas = $("#tree-3d-canvas");
