@@ -1409,6 +1409,10 @@ button, input { font: inherit; }
   margin-top: 12px;
 }
 .airtime-actions .btn { flex: 1; }
+.wa-final-btn {
+  width: 100%;
+  margin-top: 12px;
+}
 .sender-note {
   margin: 12px 0 0;
   padding: 9px 12px;

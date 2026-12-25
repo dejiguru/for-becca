@@ -989,6 +989,17 @@
     cGrid.appendChild(card);
   });
 
+  const couponsContinueBtn = $("#coupons-continue-btn");
+  if (couponsContinueBtn) {
+    couponsContinueBtn.addEventListener("click", () => {
+      showToast("Picks saved! Opening your letter...");
+      burstSparkles(26);
+      setTimeout(() => {
+        if (currentStep === 4) goToStep(5);
+      }, 450);
+    });
+  }
+
   const waBtn = $("#send-coupons-wa");
   if (waBtn) {
     waBtn.addEventListener("click", () => {
@@ -996,16 +1007,13 @@
         .filter((c) => claimed.includes(c.id))
         .map((c) => `• ${c.title}`);
       const msg = picked.length
-        ? `Hey! Merry Christmas! I just claimed these coupons from your gift website:\n${picked.join("\n")}`
-        : `Hey! Merry Christmas! I'm opening your gift website right now!`;
+        ? `Hey! Merry Christmas! I finished your gift website and claimed:\n${picked.join("\n")}`
+        : `Hey! Merry Christmas! I just finished your gift website!`;
       const phone = String(cfg.senderWhatsApp || "").replace(/[^0-9]/g, "");
       const url = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, "_blank", "noopener");
-      setTimeout(() => {
-        if (currentStep === 4) goToStep(5);
-      }, 1400);
     });
   }
 

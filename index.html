@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body class="app-body">
   <!-- Soft Snowfall Canvas -->
@@ -207,12 +207,12 @@
           <h2>Your Coupon Book</h2>
           <p>Tap any ticket to claim it — saved right on your phone.</p>
           <span class="action-chip" id="coupon-counter-chip">0 / 4 claimed</span>
-          <p class="next-tip">Tap "Send My Picks on WhatsApp" below to open your letter →</p>
+          <p class="next-tip">Tap "Save Picks &amp; Open Letter →" when you're done choosing!</p>
         </div>
 
         <div class="coupons-grid" id="coupons-grid"></div>
-        <button type="button" class="btn btn-red btn-sm" id="send-coupons-wa">
-          Send My Picks on WhatsApp
+        <button type="button" class="btn btn-red btn-sm" id="coupons-continue-btn">
+          Save Picks &amp; Open Letter →
         </button>
       </div>
     </section>
@@ -299,6 +299,10 @@
             <strong>How to load:</strong> Dial <code>*311*PIN#</code> (no spaces).<br />
             Backup: MTN <code>*555*PIN#</code> · Airtel <code>*126*PIN#</code> · Glo <code>*123*PIN#</code> · 9mobile <code>*222*PIN#</code>
           </p>
+
+          <button type="button" class="btn btn-red btn-sm wa-final-btn" id="send-coupons-wa">
+            Send My Coupon Picks on WhatsApp
+          </button>
         </div>
       </div>
     </section>
@@ -308,7 +312,7 @@
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=12"></script>
-  <script src="./app.js?v=12"></script>
+  <script src="./config.js?v=13"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
