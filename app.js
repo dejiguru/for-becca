@@ -173,7 +173,7 @@
   function initSnow() {
     snowCanvas.width = window.innerWidth;
     snowCanvas.height = window.innerHeight;
-    const count = Math.min(54, Math.floor(window.innerWidth / 14));
+    const count = Math.min(22, Math.max(14, Math.floor(window.innerWidth / 24)));
     snowFlakes = Array.from({ length: count }, () => ({
       x: Math.random() * snowCanvas.width,
       y: Math.random() * snowCanvas.height,
@@ -279,24 +279,26 @@
   let globeTurb = 0;
   globeCanvas.width = 240;
   globeCanvas.height = 240;
-  const globeFlakes = Array.from({ length: 56 }, () => ({
+  const globeFlakes = Array.from({ length: 24 }, () => ({
     x: Math.random() * 240, y: Math.random() * 240,
-    r: 1.2 + Math.random() * 2.2, vy: 0.45 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.5
+    r: 1.4 + Math.random() * 2.2, vy: 0.55 + Math.random() * 1.0, vx: (Math.random() - 0.5) * 0.5
   }));
   function animateGlobe() {
-    globeCtx.clearRect(0, 0, 240, 240);
-    globeTurb *= 0.96;
-    for (const f of globeFlakes) {
-      f.y += f.vy + (Math.random() - 0.5) * globeTurb;
-      f.x += f.vx + Math.sin(f.y * 0.05) * (0.35 + globeTurb * 0.25);
-      if (f.y > 240) f.y = -4;
-      if (f.y < -6) f.y = 240;
-      if (f.x > 244) f.x = -4;
-      if (f.x < -4) f.x = 244;
-      globeCtx.beginPath();
-      globeCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    if (currentStep === 0) {
+      globeCtx.clearRect(0, 0, 240, 240);
+      globeTurb *= 0.94;
       globeCtx.fillStyle = "rgba(255,255,255,0.9)";
-      globeCtx.fill();
+      for (const f of globeFlakes) {
+        f.y += f.vy + (Math.random() - 0.5) * globeTurb;
+        f.x += f.vx + Math.sin(f.y * 0.05) * (0.35 + globeTurb * 0.25);
+        if (f.y > 240) f.y = -4;
+        if (f.y < -6) f.y = 240;
+        if (f.x > 244) f.x = -4;
+        if (f.x < -4) f.x = 244;
+        globeCtx.beginPath();
+        globeCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        globeCtx.fill();
+      }
     }
     requestAnimationFrame(animateGlobe);
   }
@@ -449,7 +451,7 @@
     const mediaHtml =
       item.type === "video"
         ? `<video class="polaroid-media" src="${src}" poster="${item.poster || ""}" playsinline muted loop preload="metadata"></video><span class="video-badge">▶ Video</span>`
-        : `<img class="polaroid-media" src="${src}" alt="${item.frontTitle}" />`;
+        : `<img class="polaroid-media" src="${src}" alt="${item.frontTitle}" decoding="async" />`;
 
     card.innerHTML = `
       <div class="polaroid-face polaroid-front">
@@ -660,15 +662,15 @@
   const openedOrns = new Set();
 
   const treePoints = [];
-  const layers = 16;
+  const layers = 11;
   for (let l = 0; l < layers; l++) {
     const t = l / (layers - 1);
     const y = -t * 272 - 24;
     const baseR = (1 - t * 0.93) * 120 + 4;
-    const branches = Math.max(7, Math.round(26 - t * 17));
+    const branches = Math.max(6, Math.round(20 - t * 13));
     for (let b = 0; b < branches; b++) {
       const th = (b / branches) * Math.PI * 2 + l * 0.65;
-      const r = baseR * (0.62 + (Math.sin(b * 3.7 + l) * 0.5 + 0.5) * 0.4);
+      const r = baseR * (0.64 + (Math.sin(b * 3.7 + l) * 0.5 + 0.5) * 0.38);
       treePoints.push({
         kind: "bough",
         x: Math.cos(th) * r, y: y + (r / (baseR + 1)) * 16, z: Math.sin(th) * r,
@@ -678,7 +680,7 @@
       });
     }
   }
-  for (let i = 0; i < 360; i++) {
+  for (let i = 0; i < 150; i++) {
     const h = Math.pow(Math.random(), 0.78);
     const y = -h * 276 - 20;
     const maxR = (1 - h * 0.94) * 116 + 3;
@@ -829,6 +831,11 @@
   }
 
   function renderTree() {
+    // Only burn CPU rendering the 3D tree while Screen 4 (index 3) is active!
+    if (currentStep !== 3) {
+      requestAnimationFrame(renderTree);
+      return;
+    }
     timeSec += 0.016;
     if (!dragging) {
       if (Math.abs(spinVel) > 0.0005) { angleY += spinVel; spinVel *= 0.94; }
@@ -890,18 +897,13 @@
         tCtx.beginPath(); tCtx.moveTo(it.a.sx, it.a.sy); tCtx.lineTo(it.b.sx, it.b.sy); tCtx.stroke();
       } else if (it.kind === "light") {
         const tw = 0.5 + 0.5 * Math.sin(timeSec * 3.3 + it.l.phase);
-        const rad = (2.4 + tw * 2.2) * it.pr.scale;
-        const h = tCtx.createRadialGradient(it.pr.sx, it.pr.sy, 0.5, it.pr.sx, it.pr.sy, rad * 3.4);
-        if (it.l.warm) {
-          h.addColorStop(0, `rgba(255,245,195,${0.9 * (0.65 + tw * 0.35)})`);
-          h.addColorStop(0.35, `rgba(240,185,55,${0.45 * tw})`);
-          h.addColorStop(1, "rgba(240,185,55,0)");
-        } else {
-          h.addColorStop(0, "rgba(255,230,234,0.9)");
-          h.addColorStop(0.4, `rgba(220,45,70,${0.5 * tw})`);
-          h.addColorStop(1, "rgba(220,45,70,0)");
-        }
-        tCtx.fillStyle = h; tCtx.beginPath(); tCtx.arc(it.pr.sx, it.pr.sy, rad * 3.4, 0, Math.PI * 2); tCtx.fill();
+        const rad = (2.6 + tw * 2.2) * it.pr.scale;
+        tCtx.fillStyle = it.l.warm
+          ? `rgba(255, 224, 120, ${0.42 + tw * 0.5})`
+          : `rgba(240, 72, 96, ${0.42 + tw * 0.5})`;
+        tCtx.beginPath(); tCtx.arc(it.pr.sx, it.pr.sy, rad * 1.85, 0, Math.PI * 2); tCtx.fill();
+        tCtx.fillStyle = "#fffbe6";
+        tCtx.beginPath(); tCtx.arc(it.pr.sx, it.pr.sy, rad * 0.72, 0, Math.PI * 2); tCtx.fill();
       } else if (it.kind === "gift") {
         const gw = it.g.w * it.pr.scale, gh = it.g.h * it.pr.scale;
         tCtx.save(); tCtx.translate(it.pr.sx, it.pr.sy);
