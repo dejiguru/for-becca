@@ -61,13 +61,13 @@
 
     <button
       id="music-toggle"
-      class="music-btn"
+      class="music-btn playing"
       type="button"
-      aria-pressed="false"
-      aria-label="Toggle holiday music"
+      aria-pressed="true"
+      aria-label="Toggle Christmas music"
     >
       <span class="music-icon" aria-hidden="true">♫</span>
-      <span class="music-label">Off</span>
+      <span class="music-label">On</span>
     </button>
   </header>
 
@@ -311,6 +311,7 @@
     <button type="button" class="dock-btn dock-next" id="next-step-btn">Next: Photos →</button>
   </nav>
 
+  <audio id="bg-music" src="./assets/audio/christmas.mp3" loop preload="auto"></audio>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

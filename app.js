@@ -92,6 +92,10 @@
     if (clamped === 0) {
       window.scrollTo(0, 0);
     }
+    // Resume background music when leaving the video slide if music is enabled
+    if (clamped !== 2 && musicOn && bgAudio && bgAudio.paused) {
+      bgAudio.play().catch(() => {});
+    }
   }
 
   prevBtn.addEventListener("click", () => {
@@ -141,8 +145,9 @@
           if (window.location.hash) history.replaceState(null, "", window.location.pathname);
           siteLock.classList.add("is-unlocked");
           try { localStorage.setItem(SITE_LOCK_KEY, "1"); } catch {}
-          // Force Screen 1 (Hero) from the very top!
+          // Force Screen 1 (Hero) from the very top and start Christmas song!
           goToStep(0);
+          startBgMusic();
           burstSparkles(90);
           showToast(`Merry Christmas, ${cfg.recipientNickname}!`);
         } else {
@@ -368,52 +373,45 @@
     });
   }
 
-  // ---------- Music Box ----------
-  let audioCtx = null;
-  let musicTimer = null;
-  let musicOn = false;
-  let mStep = 0;
-  const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46, 523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
-  function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      audioCtx = new AC();
-    }
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    return audioCtx;
-  }
-  function playNote(freq, gainPeak = 0.045, dur = 1.4) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(now); osc.stop(now + dur + 0.05);
-  }
-  function playChime() {
-    if (!musicOn) return;
-    playNote(783.99, 0.036, 0.8);
-    setTimeout(() => playNote(1046.5, 0.03, 1.0), 100);
-  }
+  // ---------- Real Christmas Song (ON by default!) ----------
+  const bgAudio = $("#bg-music");
+  if (bgAudio) bgAudio.volume = 0.42;
+  let musicOn = true;
   const musicBtn = $("#music-toggle");
   const musicLabel = $(".music-label", musicBtn);
-  musicBtn.addEventListener("click", () => {
-    musicOn = !musicOn;
+
+  function updateMusicUI() {
     musicBtn.classList.toggle("playing", musicOn);
     musicBtn.setAttribute("aria-pressed", String(musicOn));
     musicLabel.textContent = musicOn ? "On" : "Off";
+  }
+
+  function startBgMusic() {
+    if (!musicOn || !bgAudio) return;
+    bgAudio.play().catch(() => {});
+  }
+
+  function playChime() {
+    // Gentle sparkle sound is handled visually while real MP3 plays
+  }
+
+  updateMusicUI();
+  // Try autoplay immediately (browsers allow it after first tap)
+  startBgMusic();
+  document.addEventListener("pointerdown", () => {
+    if (musicOn && bgAudio && bgAudio.paused && currentStep !== 2) {
+      startBgMusic();
+    }
+  }, { once: true });
+
+  musicBtn.addEventListener("click", () => {
+    musicOn = !musicOn;
+    updateMusicUI();
     if (musicOn) {
-      ensureAudio();
-      playNote(notes[mStep++ % notes.length]);
-      musicTimer = setInterval(() => playNote(notes[mStep++ % notes.length]), 620);
-    } else clearInterval(musicTimer);
+      if (bgAudio) bgAudio.play().catch(() => {});
+    } else {
+      if (bgAudio) bgAudio.pause();
+    }
   });
 
   // ---------- Polaroid Single-Card Carousel (Mobile-Optimized) ----------
@@ -524,6 +522,7 @@
 
     function toggleSpecialVideo() {
       if (svEl.paused) {
+        if (bgAudio && !bgAudio.paused) bgAudio.pause();
         svEl.play().then(() => {
           svPlayBtn.classList.add("is-playing");
           svPlayIcon.textContent = "❚❚";
@@ -539,6 +538,7 @@
         svEl.pause();
         svPlayBtn.classList.remove("is-playing");
         svPlayIcon.textContent = "▶";
+        if (musicOn && bgAudio) bgAudio.play().catch(() => {});
       }
     }
     svPlayBtn.addEventListener("click", toggleSpecialVideo);
