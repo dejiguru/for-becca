@@ -25,8 +25,8 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --header-h: 54px;
-  --dock-h: 64px;
+  --header-h: 56px;
+  --dock-h: 0px;
 }
 
 /* Hide scrollbars everywhere */
@@ -276,18 +276,18 @@ button, input { font: inherit; }
   gap: 6px;
 }
 .step-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   padding: 0;
   border: none;
   border-radius: 999px;
-  background: rgba(20, 90, 50, 0.22);
+  background: rgba(20, 90, 50, 0.24);
   transition: width 0.3s var(--ease), background 0.3s ease;
   cursor: pointer;
 }
 .step-dot.done { background: var(--green); }
 .step-dot.active {
-  width: 22px;
+  width: 26px;
   background: var(--red);
 }
 

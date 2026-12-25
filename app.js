@@ -42,9 +42,6 @@
     "Replay ↺"
   ];
   const stepDotsWrap = $("#step-dots");
-  const prevBtn = $("#prev-step-btn");
-  const nextBtn = $("#next-step-btn");
-  const dockStatus = $("#dock-status");
   let currentStep = 0;
   let foilInitialized = false;
 
@@ -82,9 +79,6 @@
       d.classList.toggle("active", i === clamped);
       d.classList.toggle("done", i < clamped);
     });
-    prevBtn.disabled = clamped === 0;
-    nextBtn.textContent = stepLabels[clamped] || "Next →";
-    dockStatus.textContent = `${clamped + 1} / ${slides.length}`;
 
     if (clamped === 6 && !foilInitialized) {
       requestAnimationFrame(() => setupFoil());
@@ -97,18 +91,6 @@
       bgAudio.play().catch(() => {});
     }
   }
-
-  prevBtn.addEventListener("click", () => {
-    if (currentStep > 0) goToStep(currentStep - 1);
-  });
-  nextBtn.addEventListener("click", () => {
-    if (currentStep < slides.length - 1) {
-      goToStep(currentStep + 1);
-      playChime();
-    } else {
-      goToStep(0);
-    }
-  });
 
   goToStep(0);
 
@@ -501,8 +483,8 @@
   document.addEventListener("keydown", (e) => {
     if (!siteLock.classList.contains("is-unlocked")) return;
     if (e.target.tagName === "INPUT") return;
-    if (e.key === "ArrowRight") nextBtn.click();
-    if (e.key === "ArrowLeft") prevBtn.click();
+    if (e.key === "ArrowRight") goToStep(currentStep + 1);
+    if (e.key === "ArrowLeft") goToStep(currentStep - 1);
   });
 
   // ---------- Special Dedicated Video Slide ----------
