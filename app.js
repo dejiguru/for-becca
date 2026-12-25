@@ -307,16 +307,66 @@
   }
   animateGlobe();
 
+  let globeClearedOnce = false;
   function shakeGlobe() {
     globeTurb = 8.5;
     snowGlobe.classList.remove("shaking");
     void snowGlobe.offsetWidth;
     snowGlobe.classList.add("shaking", "cleared");
-    globeHint.textContent = "Tap 'Next: Photos →' below!";
-    playChime();
-    burstSparkles(26);
+    if (navigator.vibrate) navigator.vibrate(50);
+    if (!globeClearedOnce) {
+      globeClearedOnce = true;
+      globeHint.textContent = "Shake again (or tap Next) to see your photos!";
+      playChime();
+      burstSparkles(34);
+    } else {
+      playChime();
+      burstSparkles(28);
+      goToStep(1);
+    }
   }
   snowGlobe.addEventListener("click", shakeGlobe);
+
+  // ---------- Real Android Phone Shake Detection ----------
+  let lastShakeAt = 0;
+  let lastAcc = { x: 0, y: 0, z: 0 };
+  function onPhoneShake() {
+    if (!siteLock.classList.contains("is-unlocked")) return;
+    if (navigator.vibrate) navigator.vibrate(60);
+    if (currentStep === 0) {
+      shakeGlobe();
+    } else if (currentStep === 1) {
+      // Surprise random Polaroid on shake!
+      const next = (pIdx + 1 + Math.floor(Math.random() * Math.max(1, memories.length - 1))) % memories.length;
+      showPolaroid(next);
+      burstSparkles(22);
+      showToast("Shuffled to a surprise photo!");
+    } else if (currentStep === 2) {
+      burstSparkles(45);
+      showToast("Sending you love!");
+    } else if (currentStep === 3) {
+      // Spin the 3D tree faster on shake!
+      spinVel = 0.24;
+      burstSparkles(30);
+    } else if (currentStep < slides.length - 1) {
+      goToStep(currentStep + 1);
+      burstSparkles(36);
+    }
+  }
+
+  if (window.DeviceMotionEvent) {
+    window.addEventListener("devicemotion", (e) => {
+      const a = e.accelerationIncludingGravity;
+      if (!a || a.x === null) return;
+      const delta = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
+      lastAcc = { x: a.x, y: a.y, z: a.z };
+      const now = Date.now();
+      if (delta > 26 && now - lastShakeAt > 1100) {
+        lastShakeAt = now;
+        onPhoneShake();
+      }
+    });
+  }
 
   // ---------- Music Box ----------
   let audioCtx = null;
@@ -497,6 +547,23 @@
     svMuteBtn.addEventListener("click", () => {
       svEl.muted = !svEl.muted;
       svMuteBtn.textContent = svEl.muted ? "Unmute 🔇" : "Mute 🔊";
+    });
+    // Double-tap video frame for floating hearts & sparkles!
+    let lastVidTap = 0;
+    $(".video-frame").addEventListener("pointerdown", (e) => {
+      const now = Date.now();
+      if (now - lastVidTap < 300) {
+        const h = document.createElement("span");
+        h.className = "heart-pop";
+        h.textContent = "❤️";
+        h.style.left = `${e.clientX}px`;
+        h.style.top = `${e.clientY}px`;
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 920);
+        burstSparkles(28);
+        if (navigator.vibrate) navigator.vibrate(35);
+      }
+      lastVidTap = now;
     });
   }
 
@@ -808,6 +875,11 @@
   let claimed = [];
   try { claimed = JSON.parse(localStorage.getItem(COUPON_KEY) || "[]"); } catch {}
   const cGrid = $("#coupons-grid");
+  const cChip = $("#coupon-counter-chip");
+  function updateCouponChip() {
+    if (cChip) cChip.textContent = `${claimed.length} / ${cfg.coupons.length} claimed`;
+  }
+  updateCouponChip();
   cfg.coupons.forEach((c) => {
     const card = document.createElement("button");
     card.type = "button";
@@ -826,12 +898,14 @@
         if (!claimed.includes(c.id)) claimed.push(c.id);
         st.textContent = "CLAIMED ✓";
         card.classList.remove("just-claimed"); void card.offsetWidth; card.classList.add("just-claimed");
+        if (navigator.vibrate) navigator.vibrate(40);
         burstSparkles(30);
         showToast(`Claimed: ${c.title}`);
       } else {
         claimed = claimed.filter((id) => id !== c.id);
         st.textContent = "Claim";
       }
+      updateCouponChip();
       try { localStorage.setItem(COUPON_KEY, JSON.stringify(claimed)); } catch {}
     });
     cGrid.appendChild(card);

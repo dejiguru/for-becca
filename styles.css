@@ -505,6 +505,37 @@ button, input { font: inherit; }
   border-color: rgba(255, 255, 255, 0.3);
 }
 
+.action-chip {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--green-dark);
+  background: var(--green-soft);
+  border: 1px solid rgba(20, 90, 50, 0.2);
+  animation: badgeGlow 3.2s ease-in-out infinite;
+}
+.chip-light {
+  color: #fff6e8;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.heart-pop {
+  position: fixed;
+  font-size: 2rem;
+  pointer-events: none;
+  z-index: 100;
+  animation: heartFloat 0.9s var(--ease) forwards;
+}
+@keyframes heartFloat {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  50% { transform: translate(-50%, -115%) scale(1.25); opacity: 1; }
+  100% { transform: translate(-50%, -185%) scale(0.9); opacity: 0; }
+}
+
 /* Shared Buttons */
 .btn {
   display: inline-flex;
