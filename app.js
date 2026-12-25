@@ -311,9 +311,12 @@
     if (navigator.vibrate) navigator.vibrate(50);
     if (!globeClearedOnce) {
       globeClearedOnce = true;
-      globeHint.textContent = "Shake again (or tap Next) to see your photos!";
+      globeHint.textContent = "Opening your photos...";
       playChime();
       burstSparkles(34);
+      setTimeout(() => {
+        if (currentStep === 0) goToStep(1);
+      }, 1500);
     } else {
       playChime();
       burstSparkles(28);
@@ -588,6 +591,16 @@
       svEl.muted = !svEl.muted;
       svMuteBtn.textContent = svEl.muted ? "Unmute 🔇" : "Mute 🔊";
     });
+    // Auto-advance to 3D Tree when the video finishes playing!
+    svEl.addEventListener("ended", () => {
+      svPlayBtn.classList.remove("is-playing");
+      svPlayIcon.textContent = "▶";
+      if (musicOn && bgAudio) bgAudio.play().catch(() => {});
+      burstSparkles(32);
+      setTimeout(() => {
+        if (currentStep === 2) goToStep(3);
+      }, 1300);
+    });
     // Double-tap video frame for floating hearts & sparkles!
     let lastVidTap = 0;
     $(".video-frame").addEventListener("pointerdown", (e) => {
@@ -727,7 +740,10 @@
     playChime();
     if (openedOrns.size === ornament3D.length) {
       burstSparkles(60);
-      showToast("All 8 ornaments unlocked!");
+      showToast("All 8 unlocked! Moving to your coupons...");
+      setTimeout(() => {
+        if (currentStep === 3) goToStep(4);
+      }, 1600);
     }
   }
   ornament3D.forEach((o) => {
@@ -965,6 +981,9 @@
         ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
       window.open(url, "_blank", "noopener");
+      setTimeout(() => {
+        if (currentStep === 4) goToStep(5);
+      }, 1400);
     });
   }
 
@@ -976,7 +995,13 @@
   cfg.letter.paragraphs.forEach((t) => { const p = document.createElement("p"); p.textContent = t; lb.appendChild(p); });
   const env = $("#envelope");
   $("#wax-seal-btn").addEventListener("click", () => { env.classList.add("is-open"); burstSparkles(60); playChime(); });
-  $("#refold-letter-btn").addEventListener("click", () => env.classList.remove("is-open"));
+  $("#refold-letter-btn").addEventListener("click", () => {
+    env.classList.remove("is-open");
+    showToast("One last surprise awaits...");
+    setTimeout(() => {
+      if (currentStep === 5) goToStep(6);
+    }, 900);
+  });
 
   // ---------- Airtime Scratch-Off ----------
   const aCfg = cfg.airtime;
