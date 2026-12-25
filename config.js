@@ -9,6 +9,7 @@ window.GIFT_CONFIG = {
   recipientFullName: "Rebecca",
   recipientNickname: "Becca",
   senderName: "Yours Always",
+  senderWhatsApp: "2348135960962",
   year: 2026,
   pageTitle: "For Becca — Merry Christmas",
 

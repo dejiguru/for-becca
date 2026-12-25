@@ -911,6 +911,23 @@
     cGrid.appendChild(card);
   });
 
+  const waBtn = $("#send-coupons-wa");
+  if (waBtn) {
+    waBtn.addEventListener("click", () => {
+      const picked = cfg.coupons
+        .filter((c) => claimed.includes(c.id))
+        .map((c) => `• ${c.title}`);
+      const msg = picked.length
+        ? `Hey! Merry Christmas! I just claimed these coupons from your gift website:\n${picked.join("\n")}`
+        : `Hey! Merry Christmas! I'm opening your gift website right now!`;
+      const phone = String(cfg.senderWhatsApp || "").replace(/[^0-9]/g, "");
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+    });
+  }
+
   // ---------- Love Letter ----------
   $("#letter-salutation").textContent = cfg.letter.salutation;
   $("#letter-closing-line").textContent = cfg.letter.closing;
