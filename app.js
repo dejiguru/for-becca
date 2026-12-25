@@ -513,6 +513,40 @@
     if (e.key === "ArrowLeft") goToStep(currentStep - 1);
   });
 
+  // Global horizontal swipe navigation across ALL 7 screens (like Stories!)
+  // Skips drags inside the 3D tree, scratch foil, Polaroid stack, or text inputs.
+  let globalTouchX = 0;
+  let globalTouchY = 0;
+  let globalTouchBlocked = false;
+  document.addEventListener("touchstart", (e) => {
+    if (!siteLock.classList.contains("is-unlocked")) {
+      globalTouchBlocked = true;
+      return;
+    }
+    const target = e.target;
+    globalTouchBlocked = Boolean(
+      target && target.closest &&
+      target.closest("#tree-3d-canvas, #scratch-canvas, #polaroid-stage, input, button, a, .letter-paper")
+    );
+    globalTouchX = e.touches[0].clientX;
+    globalTouchY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (globalTouchBlocked) return;
+    const dx = e.changedTouches[0].clientX - globalTouchX;
+    const dy = e.changedTouches[0].clientY - globalTouchY;
+    // Trigger only on clear horizontal swipe (not vertical scroll)
+    if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0 && currentStep < slides.length - 1) {
+        goToStep(currentStep + 1);
+        burstSparkles(18);
+      } else if (dx > 0 && currentStep > 0) {
+        goToStep(currentStep - 1);
+      }
+    }
+  }, { passive: true });
+
   // ---------- Special Dedicated Video Slide ----------
   const svCfg = cfg.specialVideo;
   const svEl = $("#special-video-el");
