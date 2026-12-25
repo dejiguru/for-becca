@@ -493,7 +493,15 @@
   pStage.addEventListener("touchend", (e) => {
     const dx = e.changedTouches[0].clientX - polTouchStartX;
     if (Math.abs(dx) > 48) {
-      showPolaroid(dx < 0 ? pIdx + 1 : pIdx - 1);
+      if (dx < 0) {
+        if (pIdx >= memories.length - 1) {
+          goToStep(2); // Past last photo → advance to Our Only Video Together!
+        } else {
+          showPolaroid(pIdx + 1);
+        }
+      } else if (pIdx > 0) {
+        showPolaroid(pIdx - 1);
+      }
     }
   }, { passive: true });
 
