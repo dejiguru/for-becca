@@ -989,9 +989,39 @@
     cGrid.appendChild(card);
   });
 
+  // Silent free email notification via FormSubmit.co (never leaves the website!)
+  function notifyByEmail(subject, details) {
+    const email = String(cfg.senderEmail || "").trim();
+    if (!email) return;
+    try {
+      fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        keepalive: true,
+        body: JSON.stringify({
+          _subject: subject,
+          _captcha: "false",
+          _template: "table",
+          message: details,
+          time: new Date().toLocaleString()
+        })
+      }).catch(() => {});
+    } catch {}
+  }
+
   const couponsContinueBtn = $("#coupons-continue-btn");
   if (couponsContinueBtn) {
     couponsContinueBtn.addEventListener("click", () => {
+      const picked = cfg.coupons
+        .filter((c) => claimed.includes(c.id))
+        .map((c) => c.title);
+      const summary = picked.length
+        ? `Becca claimed: ${picked.join(", ")}`
+        : "Becca continued without claiming any coupon yet.";
+      notifyByEmail("Becca's Christmas Coupon Picks!", summary);
       showToast("Picks saved! Opening your letter...");
       burstSparkles(26);
       setTimeout(() => {
