@@ -523,6 +523,13 @@ button, input { font: inherit; }
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+.next-tip {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--green);
+}
+
 .heart-pop {
   position: fixed;
   font-size: 2rem;
