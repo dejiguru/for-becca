@@ -767,6 +767,9 @@ button, input { font: inherit; }
   width: min(100%, 288px);
   height: min(52dvh, 360px);
   perspective: 1100px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .polaroid-slot {
   position: absolute;

@@ -488,25 +488,45 @@
 
   pCounter.textContent = `Photo 1 of ${memories.length}`;
 
-  // Thumb swipe left/right on Android for Polaroids
-  let polTouchStartX = 0;
-  pStage.addEventListener("touchstart", (e) => {
-    polTouchStartX = e.touches[0].clientX;
-  }, { passive: true });
-  pStage.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - polTouchStartX;
-    if (Math.abs(dx) > 48) {
+  // Thumb swipe (Android) AND mouse drag (PC/DevTools) for Polaroids!
+  let polDragStartX = 0;
+  let polDragging = false;
+  let polDidSwipe = false;
+
+  pStage.addEventListener("pointerdown", (e) => {
+    polDragging = true;
+    polDidSwipe = false;
+    polDragStartX = e.clientX;
+  });
+
+  pStage.addEventListener("pointerup", (e) => {
+    if (!polDragging) return;
+    polDragging = false;
+    const dx = e.clientX - polDragStartX;
+    if (Math.abs(dx) > 36) {
+      polDidSwipe = true;
       if (dx < 0) {
         if (pIdx >= memories.length - 1) {
-          goToStep(2); // Past last photo → advance to Our Only Video Together!
+          burstSparkles(24);
+          goToStep(2); // Past last photo → Our Only Video Together!
         } else {
           showPolaroid(pIdx + 1);
         }
       } else if (pIdx > 0) {
         showPolaroid(pIdx - 1);
       }
+      // Clear flag right after current click cycle
+      setTimeout(() => { polDidSwipe = false; }, 120);
     }
-  }, { passive: true });
+  });
+
+  // Prevent swipe drag from triggering accidental tap-to-flip
+  pStage.addEventListener("click", (e) => {
+    if (polDidSwipe) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
 
   // Keyboard arrow navigation (helpful when previewing on desktop)
   document.addEventListener("keydown", (e) => {
