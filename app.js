@@ -9,6 +9,14 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
+  // Audio state declared early so goToStep() never hits TDZ ReferenceError!
+  const bgAudio = $("#bg-music");
+  if (bgAudio) {
+    bgAudio.volume = 0.65;
+    bgAudio.load();
+  }
+  let musicOn = true;
+
   // ---------- Toast ----------
   let toastTimer = null;
   function showToast(msg) {
@@ -356,12 +364,6 @@
   }
 
   // ---------- Real Christmas Song (ON by default!) ----------
-  const bgAudio = $("#bg-music");
-  if (bgAudio) {
-    bgAudio.volume = 0.65;
-    bgAudio.load();
-  }
-  let musicOn = true;
   const musicBtn = $("#music-toggle");
   const musicLabel = $(".music-label", musicBtn);
 
