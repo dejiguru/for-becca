@@ -990,7 +990,7 @@
   });
 
   // Silent free email notification via FormSubmit.co (never leaves the website!)
-  function notifyByEmail(subject, details) {
+  function notifyByEmail(subject, pickedList) {
     const email = String(cfg.senderEmail || "").trim();
     if (!email) return;
     try {
@@ -1005,8 +1005,9 @@
           _subject: subject,
           _captcha: "false",
           _template: "table",
-          message: details,
-          time: new Date().toLocaleString()
+          Claimed_Coupons: pickedList.length ? pickedList.join(" | ") : "None claimed yet",
+          Total_Claimed: `${pickedList.length} / ${cfg.coupons.length}`,
+          Date_Time: new Date().toLocaleString()
         })
       }).catch(() => {});
     } catch {}
@@ -1018,10 +1019,7 @@
       const picked = cfg.coupons
         .filter((c) => claimed.includes(c.id))
         .map((c) => c.title);
-      const summary = picked.length
-        ? `Becca claimed: ${picked.join(", ")}`
-        : "Becca continued without claiming any coupon yet.";
-      notifyByEmail("Becca's Christmas Coupon Picks!", summary);
+      notifyByEmail("Becca's Christmas Coupon Picks!", picked);
       showToast("Picks saved! Opening your letter...");
       burstSparkles(26);
       setTimeout(() => {
