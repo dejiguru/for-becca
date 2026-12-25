@@ -997,10 +997,9 @@
       const fd = new FormData();
       fd.append("_subject", subject);
       fd.append("_captcha", "false");
-      fd.append("_template", "basic");
-      fd.append("Coupons Claimed", pickedList.length ? pickedList.join(", ") : "None claimed yet");
-      fd.append("Total Claimed", `${pickedList.length} of ${cfg.coupons.length}`);
-      fd.append("Time", new Date().toLocaleString());
+      fd.append("coupons", pickedList.length ? pickedList.join(", ") : "None claimed yet");
+      fd.append("total", `${pickedList.length} of ${cfg.coupons.length}`);
+      fd.append("time", new Date().toLocaleString());
       fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
         method: "POST",
         headers: { "Accept": "application/json" },
