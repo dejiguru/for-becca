@@ -357,7 +357,10 @@
 
   // ---------- Real Christmas Song (ON by default!) ----------
   const bgAudio = $("#bg-music");
-  if (bgAudio) bgAudio.volume = 0.42;
+  if (bgAudio) {
+    bgAudio.volume = 0.65;
+    bgAudio.load();
+  }
   let musicOn = true;
   const musicBtn = $("#music-toggle");
   const musicLabel = $(".music-label", musicBtn);
@@ -369,30 +372,43 @@
   }
 
   function startBgMusic() {
-    if (!musicOn || !bgAudio) return;
-    bgAudio.play().catch(() => {});
+    if (!musicOn || !bgAudio || currentStep === 2) return;
+    if (!bgAudio.paused) return;
+    const p = bgAudio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
   }
 
-  function playChime() {
-    // Gentle sparkle sound is handled visually while real MP3 plays
-  }
+  function playChime() {}
 
   updateMusicUI();
-  // Try autoplay immediately (browsers allow it after first tap)
   startBgMusic();
-  document.addEventListener("pointerdown", () => {
-    if (musicOn && bgAudio && bgAudio.paused && currentStep !== 2) {
-      startBgMusic();
-    }
-  }, { once: true });
+
+  // Keep retrying on every user gesture until browser unlocks audio playback!
+  ["click", "touchstart", "keydown"].forEach((evt) => {
+    document.addEventListener(evt, (e) => {
+      if (e.target && e.target.closest && e.target.closest("#music-toggle")) return;
+      if (musicOn && bgAudio && bgAudio.paused && currentStep !== 2) {
+        startBgMusic();
+      }
+    }, { passive: true });
+  });
 
   musicBtn.addEventListener("click", () => {
     musicOn = !musicOn;
     updateMusicUI();
     if (musicOn) {
-      if (bgAudio) bgAudio.play().catch(() => {});
+      if (bgAudio) {
+        bgAudio.play().then(() => {
+          showToast("Christmas music ON");
+        }).catch(() => {
+          showToast("Tap anywhere once to start music");
+        });
+      }
     } else {
       if (bgAudio) bgAudio.pause();
+      showToast("Music paused");
     }
   });
 
